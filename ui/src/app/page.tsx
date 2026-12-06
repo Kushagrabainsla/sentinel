@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Globe } from "@/components/ui/Globe";
 import { PublicHeader } from "@/components/layout/PublicHeader";
 import { PublicFooter } from "@/components/layout/PublicFooter";
+import { asset, GITHUB_URL, isShowcase } from "@/lib/site";
 
 export default function LandingPage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -15,6 +16,11 @@ export default function LandingPage() {
     const apiKey = localStorage.getItem('sentinel_api_key');
     setIsLoggedIn(!!apiKey);
   }, []);
+
+  // In showcase mode the hosted service is shut down: send CTAs to GitHub.
+  const ctaHref = isShowcase ? GITHUB_URL : isLoggedIn ? "/dashboard" : "/register";
+  const heroCtaLabel = isShowcase ? "Explore the Code" : isLoggedIn ? "Go to Dashboard" : "Get Started for Free";
+  const footerCtaLabel = isShowcase ? "Explore the Code" : isLoggedIn ? "Go to Dashboard" : "Get Started Now";
 
   // Structured Data for SEO
   const softwareSchema = {
@@ -102,6 +108,13 @@ export default function LandingPage() {
         <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] bg-purple-500/5 rounded-full blur-[120px]" />
       </div>
 
+      {isShowcase && (
+        <div className="relative z-[110] w-full bg-primary/15 border-b border-primary/30 px-6 py-2 text-center text-sm font-semibold text-foreground">
+          Sentinel is an archived project. The hosted service is shut down, but the full source code is on{" "}
+          <a href={GITHUB_URL} className="underline underline-offset-4 hover:text-primary">GitHub</a>.
+        </div>
+      )}
+
       <PublicHeader />
 
       <main className="flex-1 relative z-10 w-full">
@@ -132,17 +145,17 @@ export default function LandingPage() {
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-6 animate-fade-in-up opacity-0 [animation-delay:200ms]">
               <Link
-                href={isLoggedIn ? "/dashboard" : "/register"}
+                href={ctaHref}
                 className="group relative inline-flex items-center justify-center rounded-2xl text-lg font-bold transition-all hover:scale-[1.02] active:scale-[0.98] bg-primary text-primary-foreground shadow-2xl shadow-primary/20 h-16 px-12"
               >
-                {isLoggedIn ? "Go to Dashboard" : "Get Started for Free"}
+                {heroCtaLabel}
                 <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
               </Link>
               <Link
-                href="https://github.com/Kushagrabainsla/sentinel"
+                href={isShowcase ? `${GITHUB_URL}/blob/main/assets/docs/PROJECT_REPORT.md` : GITHUB_URL}
                 className="inline-flex items-center justify-center rounded-2xl text-lg font-bold transition-all hover:bg-muted bg-background border border-border h-16 px-10 shadow-sm"
               >
-                View on GitHub
+                {isShowcase ? "Read the Project Report" : "View on GitHub"}
               </Link>
             </div>
 
@@ -153,7 +166,7 @@ export default function LandingPage() {
                   <div className="relative z-10 p-0 flex items-center justify-center w-full h-full">
                     <div className="absolute inset-0 bg-primary/30 rounded-full blur-[80px] animate-pulse [animation-duration:3s]" />
                     <Image
-                      src="/images/sentinel-logo.png"
+                      src={asset("/images/sentinel-logo.png")}
                       alt="Sentinel"
                       width={450}
                       height={450}
@@ -317,7 +330,7 @@ export default function LandingPage() {
                           <div className="w-12 h-0.5 border-t-2 border-dashed border-primary/20" />
                         </div>
                         <div className="w-20 h-20 rounded-3xl bg-primary text-primary-foreground shadow-2xl flex items-center justify-center transition-all duration-700 hover:scale-105">
-                          <Image src="/images/sentinel-logo.png" alt="Sentinel" width={32} height={32} className="h-8 w-8 invert dark:invert-0" />
+                          <Image src={asset("/images/sentinel-logo.png")} alt="Sentinel" width={32} height={32} className="h-8 w-8 invert dark:invert-0" />
                         </div>
                       </div>
 
@@ -682,10 +695,10 @@ export default function LandingPage() {
 
                 <div className="pt-6">
                   <Link
-                    href={isLoggedIn ? "/dashboard" : "/register"}
+                    href={ctaHref}
                     className="group relative inline-flex items-center justify-center rounded-2xl text-xl font-bold transition-all hover:scale-[1.05] active:scale-[0.95] bg-primary-foreground text-primary h-20 px-16 shadow-[0_20px_50px_rgba(0,0,0,0.2)]"
                   >
-                    {isLoggedIn ? "Go to Dashboard" : "Get Started Now"}
+                    {footerCtaLabel}
                     <ArrowRight className="ml-3 h-6 w-6 group-hover:translate-x-1 transition-transform" />
                   </Link>
                 </div>

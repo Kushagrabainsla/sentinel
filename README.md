@@ -42,7 +42,11 @@
 
 Sentinel is designed for both high-productivity web usage and heavy-duty programmatic integration.
 
-- **Web Experience**: Manage segments, design campaigns, and view live analytics at [dashboard.thesentinel.site](https://dashboard.thesentinel.site).
+> **Project status: archived.** The hosted service and its AWS infrastructure are shut down. You can see the marketing site at [kushagrabainsla.github.io/sentinel](https://kushagrabainsla.github.io/sentinel/).
+>
+> Deployment is manual. To create the AWS infrastructure again, run the **Deploy Infrastructure** workflow in GitHub Actions. To remove it, run the **Destroy Infrastructure** workflow and type `destroy`. The **Deploy Showcase to GitHub Pages** workflow publishes the marketing site.
+
+- **Web Experience**: Manage segments, design campaigns, and view live analytics in the Next.js dashboard (`ui/`).
 - **API First**: Every platform feature is exposed via our robust REST API. Reference the [API Usage Guide](assets/docs/API_USAGE_GUIDE.md) for endpoint details and `curl` examples.
 
 ---

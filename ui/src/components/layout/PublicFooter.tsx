@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { asset } from "@/lib/site";
 
 export function PublicFooter() {
     return (
@@ -8,7 +9,7 @@ export function PublicFooter() {
                 <div className="flex flex-col md:flex-row justify-between items-start gap-12">
                     <div className="space-y-4">
                         <div className="flex items-center gap-3">
-                            <Image src="/images/sentinel-logo.png" alt="Sentinel Logo" width={24} height={24} className="h-6 w-auto opacity-80" />
+                            <Image src={asset("/images/sentinel-logo.png")} alt="Sentinel Logo" width={24} height={24} className="h-6 w-auto opacity-80" />
                             <span className="font-display font-black text-xl tracking-tighter uppercase">Sentinel</span>
                         </div>
                         <p className="text-sm text-muted-foreground font-medium max-w-xs">

@@ -1,6 +1,9 @@
 import { MetadataRoute } from 'next'
 import { blogPosts } from '@/lib/blog-data'
 
+// Needed for the static GitHub Pages export.
+export const dynamic = 'force-static'
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://dashboard.thesentinel.site'
 

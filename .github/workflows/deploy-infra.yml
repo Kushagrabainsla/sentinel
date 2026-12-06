@@ -1,8 +1,13 @@
-name: Deploy Sentinel
+name: Deploy Infrastructure
 
+# Manual only. Creates or updates all Sentinel AWS resources with Terraform.
+# To remove them again, run the "Destroy Infrastructure" workflow.
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: terraform-infra
+  cancel-in-progress: false
 
 env:
   AWS_REGION: us-east-1
@@ -28,12 +33,9 @@ jobs:
 
       - name: Prepare Lambda Services
         run: |
-          echo "📋 Copying common utilities to all Lambda service directories..."
           find services -name "handler.py" -exec dirname {} \; | while read dir; do
             cp services/common.py "$dir/"
-            echo "✅ Copied common.py to $dir"
           done
-          echo "🎉 All Lambda services prepared for deployment"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -73,7 +75,3 @@ jobs:
           TF_VAR_region: ${{ env.AWS_REGION }}
           TF_VAR_ses_from_address: ${{ secrets.SES_FROM_ADDRESS }}
         run: terraform apply -auto-approve tfplan
-
-      - name: Deployment Summary
-        run: |
-          echo "✅ Deployment Complete!"

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { asset, GITHUB_URL, isShowcase } from "@/lib/site";
 
 export function PublicHeader() {
     const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -15,7 +16,7 @@ export function PublicHeader() {
     return (
         <header className="px-6 py-4 flex items-center justify-between border-b border-border/40 bg-background/60 backdrop-blur-xl sticky top-0 z-[100]" role="banner">
             <div className="flex items-center gap-2 group cursor-pointer">
-                <Image src="/images/sentinel-logo.png" alt="Sentinel Logo" width={28} height={28} className="h-7 w-auto transition-transform group-hover:scale-110" />
+                <Image src={asset("/images/sentinel-logo.png")} alt="Sentinel Logo" width={28} height={28} className="h-7 w-auto transition-transform group-hover:scale-110" />
                 <Link href="/" className="font-display font-black text-xl tracking-tighter">Sentinel</Link>
             </div>
 
@@ -26,7 +27,14 @@ export function PublicHeader() {
             </nav>
 
             <div className="flex items-center gap-3">
-                {isLoggedIn ? (
+                {isShowcase ? (
+                    <Link
+                        href={GITHUB_URL}
+                        className="inline-flex items-center justify-center rounded-xl text-sm font-bold transition-all hover:scale-[1.02] active:scale-[0.98] bg-primary text-primary-foreground h-10 px-6 shadow-xl shadow-primary/10"
+                    >
+                        View on GitHub
+                    </Link>
+                ) : isLoggedIn ? (
                     <Link
                         href="/dashboard"
                         className="inline-flex items-center justify-center rounded-xl text-sm font-bold transition-all hover:scale-[1.02] active:scale-[0.98] bg-primary text-primary-foreground h-10 px-6 shadow-xl shadow-primary/10"

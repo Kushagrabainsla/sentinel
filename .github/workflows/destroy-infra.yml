@@ -1,0 +1,73 @@
+name: Destroy Infrastructure
+
+# Manual only. Removes ALL Sentinel AWS resources that Terraform manages.
+# This deletes all DynamoDB data (users, campaigns, segments, events). It cannot be undone.
+# The Terraform state bucket is kept, so "Deploy Infrastructure" can create everything again.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "destroy" to confirm. All Sentinel AWS resources and data will be deleted.'
+        required: true
+        type: string
+
+concurrency:
+  group: terraform-infra
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  destroy:
+    if: ${{ inputs.confirm == 'destroy' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.5
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # The Lambda module hashes each package with filebase64sha256().
+      # Terraform evaluates this even on destroy, so empty placeholder files are enough.
+      - name: Create placeholder Lambda packages
+        run: |
+          mkdir -p infra/modules/lambdas/.artifacts
+          find services -name "handler.py" -exec dirname {} \; | while read dir; do
+            touch infra/modules/lambdas/.artifacts/"$(basename $dir)".zip
+          done
+
+      - name: Terraform Init
+        working-directory: infra
+        run: terraform init
+
+      - name: Empty the assets bucket
+        working-directory: infra
+        run: |
+          BUCKET=$(terraform output -raw assets_bucket_name 2>/dev/null || true)
+          if [ -n "$BUCKET" ] && aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null; then
+            aws s3 rm "s3://$BUCKET" --recursive
+          fi
+
+      - name: Terraform Destroy
+        working-directory: infra
+        env:
+          TF_VAR_region: ${{ env.AWS_REGION }}
+          TF_VAR_ses_from_address: ${{ secrets.SES_FROM_ADDRESS }}
+        run: terraform destroy -auto-approve
+
+      - name: Show remaining resources in state
+        working-directory: infra
+        run: |
+          echo "Resources left in state (should be empty):"
+          terraform state list || true

@@ -5,6 +5,7 @@ import { PublicFooter } from "@/components/layout/PublicFooter";
 import { Calendar, User, ArrowLeft, Share2, Sparkles } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { notFound } from "next/navigation";
+import { GITHUB_URL, isShowcase } from "@/lib/site";
 
 export async function generateStaticParams() {
     return blogPosts.map((post) => ({
@@ -75,10 +76,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                     <div className="mt-24 pt-12 border-t border-gray-800 flex flex-col items-center text-center space-y-6">
                         <h2 className="text-2xl font-bold text-white">Ready to transform your email marketing?</h2>
                         <Link
-                            href="/register"
+                            href={isShowcase ? GITHUB_URL : "/register"}
                             className="inline-flex items-center justify-center rounded-xl bg-[#6B11F4] text-white h-14 px-10 text-sm font-bold transition-all hover:bg-violet-600 active:scale-95 shadow-xl shadow-[#6B11F4]/10"
                         >
-                            Get Started with Sentinel
+                            {isShowcase ? "View Sentinel on GitHub" : "Get Started with Sentinel"}
                         </Link>
                     </div>
                 </article>
